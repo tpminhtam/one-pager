@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Pager - A past project</title>
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --card: #ffffff;
+    --text: #1f2937;
+    --text-muted: #4b5563;
+    --accent: #1e3a5f;
+    --accent-light: #3b6b9c;
+    --border: #d6d3cc;
+    --rule: #c8c3b8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    padding: 40px 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    padding: 56px 64px 64px;
+    border-radius: 6px;
+    box-shadow:
+      0 1px 2px rgba(31, 41, 55, 0.04),
+      0 8px 24px rgba(31, 41, 55, 0.06);
+  }
+  header { text-align: center; margin-bottom: 36px; }
+  h1 {
+    font-family: 'Helvetica Neue', 'Arial', sans-serif;
+    font-size: 30px;
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+  .author {
+    font-family: 'Helvetica Neue', 'Arial', sans-serif;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-style: normal;
+  }
+  .rule {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 24px 0 28px;
+  }
+  h2 {
+    font-family: 'Helvetica Neue', 'Arial', sans-serif;
+    font-size: 13px;
+    color: var(--accent);
+    margin: 26px 0 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 6px;
+  }
+  p {
+    margin: 0 0 14px;
+    text-align: justify;
+    font-size: 15px;
+    color: var(--text);
+  }
+  section { margin-bottom: 22px; }
+  .diagram-wrap {
+    margin-top: 14px;
+    background: #fbfaf6;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px 18px 18px;
+    overflow-x: auto;
+  }
+  .diagram-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 940px;
+  }
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px; }
+    h1 { font-size: 24px; }
+    p { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>One Pager &mdash; A past project</h1>
+    <div class="author">Name: Tam Tran</div>
+  </header>
+  <hr class="rule">
+
+  <section>
+    <h2>Introduction</h2>
+    <p>In times of coding agents, "building" products can mean very different things. Not so long ago, sharing a full-stack application with an HTML front-end connected to a MySQL database could be quite impressive. Now, product managers are asked to write (or review AI drafts of) PERDs (Product and Engineering Requirements Documents), and finance professionals are asked to prototype dashboards that pull real data. I have built a lot of dashboards for the Finance team by typing a quick prompt. For the purpose of this one-pager, I'd like to share how I built an autonomous dashboard for a Tax Counsel team to analyze the PRDs of their company's new products and perform the tasks of a Junior Tax Attorney.</p>
+  </section>
+
+  <section>
+    <h2>Requirements</h2>
+    <p>Originally, the requirement was to design the automation for a Jira board. Tax and Legal Counsel teams are tagged in new product Jira tickets. They then view the tickets, retrieve the PRD, perform their tax risk analysis offline, and input their risk score on the ticket. Their workflow was handled through email notifications, and the volume of emails became hard to manage. Later, I found that I could also build an analytical tool to help with the Tax Risk assessment itself.</p>
+  </section>
+
+  <section>
+    <h2>Research</h2>
+    <p>I asked Claude Code to research the Jira MCP and found that the existing Jira MCP did not work with the Jira instance hosting the new product board I wanted to query. After researching further in the Slack channels and Engineering wikis, I figured the only way to query that specific board was to call the REST API directly, retrieve the information, and store it in a database the dashboard could connect to. At first, I was not convinced with this approach, as it sounded like I was creating a task management board on top of the existing Jira task management board. Also, many technical teams were in the process of migrating from Jira to Linear. After a few conversations with some engineers, I decided to move forward with it. The reason was that this dashboard could create immediate impact by retrieving only the relevant tickets tagged to my team, and it could also be modified to work with Linear later. The more time-consuming part was developing a good framework for the analysis. I wanted to design Claude Code to go back through all the past analyses and put together a good prompt for the tool to follow. I also built a RAG knowledge base to store the past analyses and supporting documents. To achieve that, I needed to create a vector pipeline that generated embeddings using an available embedding model.</p>
+  </section>
+
+  <section>
+    <h2>Design</h2>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1040 640" xmlns="http://www.w3.org/2000/svg" font-family="'Helvetica Neue', Arial, sans-serif">
+        <defs>
+          <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6472"/>
+          </marker>
+        </defs>
+
+        <!-- Column headers -->
+        <text x="115" y="22" text-anchor="middle" font-weight="700" font-size="12" fill="#1e3a5f" letter-spacing="1">SOURCES</text>
+
+        <text x="355" y="22" text-anchor="middle" font-weight="700" font-size="12" fill="#1e3a5f" letter-spacing="1">REFRESH PIPELINE</text>
+        <text x="355" y="38" text-anchor="middle" font-size="11" fill="#6b7280" font-style="italic">(Python)</text>
+
+        <text x="625" y="22" text-anchor="middle" font-weight="700" font-size="12" fill="#1e3a5f" letter-spacing="1">BACKEND</text>
+        <text x="625" y="38" text-anchor="middle" font-size="11" fill="#6b7280" font-style="italic">(storage + LLM gateway)</text>
+
+        <text x="920" y="22" text-anchor="middle" font-weight="700" font-size="12" fill="#1e3a5f" letter-spacing="1">BROWSER</text>
+        <text x="920" y="38" text-anchor="middle" font-size="11" fill="#6b7280" font-style="italic">(React app)</text>
+
+        <line x1="20" y1="50" x2="1020" y2="50" stroke="#e5e1d8" stroke-width="1"/>
+
+        <!-- ============ ROW 1: Tickets ============ -->
+        <rect x="40" y="78" width="150" height="46" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="115" y="106" text-anchor="middle" font-size="12.5" font-weight="500">Jira board</text>
+
+        <rect x="265" y="68" width="180" height="66" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="355" y="95" text-anchor="middle" font-size="12.5" font-weight="500">refresh_pull.py</text>
+        <text x="355" y="115" text-anchor="middle" font-size="12.5" font-weight="500">refresh_upload.py</text>
+
+        <rect x="525" y="78" width="200" height="46" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="625" y="106" text-anchor="middle" font-size="12.5" font-weight="500">DB: tickets</text>
+
+        <rect x="815" y="62" width="210" height="100" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="920" y="84" text-anchor="middle" font-size="12.5" font-weight="600">Ticket Dashboard</text>
+        <text x="835" y="106" font-size="11.5">&#8226; filters</text>
+        <text x="835" y="124" font-size="11.5">&#8226; risk scores</text>
+        <text x="835" y="142" font-size="11.5">&#8226; PRD links</text>
+
+        <!-- Row 1 arrows -->
+        <line x1="190" y1="101" x2="263" y2="101" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <text x="226" y="93" text-anchor="middle" font-size="10" fill="#5b6472">pull</text>
+
+        <line x1="445" y1="101" x2="523" y2="101" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <text x="484" y="93" text-anchor="middle" font-size="10" fill="#5b6472">REST API</text>
+
+        <line x1="725" y1="101" x2="813" y2="101" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <text x="769" y="93" text-anchor="middle" font-size="10" fill="#5b6472">read</text>
+
+        <!-- ============ ROW 2: KB ============ -->
+        <rect x="40" y="220" width="150" height="76" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="115" y="245" text-anchor="middle" font-size="12.5" font-weight="500">Tax KB docs</text>
+        <text x="115" y="265" text-anchor="middle" font-size="11" fill="#4b5563">.pptx  .docx</text>
+        <text x="115" y="281" text-anchor="middle" font-size="11" fill="#4b5563">.pdf</text>
+
+        <rect x="265" y="225" width="180" height="66" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="355" y="252" text-anchor="middle" font-size="12.5" font-weight="500">build_kb.py</text>
+        <text x="355" y="272" text-anchor="middle" font-size="12.5" font-weight="500">upload_kb.py</text>
+
+        <rect x="525" y="225" width="200" height="66" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="625" y="252" text-anchor="middle" font-size="12.5" font-weight="500">Asset: kb/</text>
+        <text x="625" y="272" text-anchor="middle" font-size="11" fill="#4b5563">(vector index)</text>
+
+        <rect x="815" y="215" width="210" height="100" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="920" y="240" text-anchor="middle" font-size="12.5" font-weight="600">LLM Chat</text>
+        <text x="835" y="263" font-size="11.5">&#8226; framework as</text>
+        <text x="842" y="278" font-size="11.5">system prompt</text>
+        <text x="835" y="297" font-size="11.5">&#8226; RAG over KB</text>
+
+        <!-- Row 2 arrows -->
+        <line x1="190" y1="258" x2="263" y2="258" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <text x="226" y="250" text-anchor="middle" font-size="10" fill="#5b6472">extract</text>
+
+        <line x1="445" y1="258" x2="523" y2="258" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <text x="484" y="244" text-anchor="middle" font-size="10" fill="#5b6472">chunk</text>
+        <text x="484" y="256" text-anchor="middle" font-size="10" fill="#5b6472">embed</text>
+        <text x="484" y="268" text-anchor="middle" font-size="10" fill="#5b6472">caption</text>
+
+        <line x1="725" y1="258" x2="813" y2="258" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <text x="769" y="250" text-anchor="middle" font-size="10" fill="#5b6472">read</text>
+
+        <!-- ============ ROW 3: Framework ============ -->
+        <rect x="40" y="385" width="150" height="46" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="115" y="413" text-anchor="middle" font-size="12.5" font-weight="500">Framework MD</text>
+
+        <rect x="265" y="385" width="180" height="46" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="355" y="413" text-anchor="middle" font-size="12.5" font-weight="500">upload_framework.py</text>
+
+        <rect x="525" y="385" width="200" height="46" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="625" y="413" text-anchor="middle" font-size="12.5" font-weight="500">Asset: framework</text>
+
+        <!-- Row 3 arrows -->
+        <line x1="190" y1="408" x2="263" y2="408" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <line x1="445" y1="408" x2="523" y2="408" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <text x="484" y="400" text-anchor="middle" font-size="10" fill="#5b6472">push</text>
+
+        <!-- Asset: framework  --read--> LLM Chat (arrow up and right) -->
+        <path d="M 725 408 L 780 408 L 780 295 L 813 295" fill="none" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <text x="795" y="355" text-anchor="middle" font-size="10" fill="#5b6472">read</text>
+
+        <!-- ============ Bottom: nomic + Claude LLM ============ -->
+        <rect x="380" y="500" width="280" height="58" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3" stroke-dasharray="5 3"/>
+        <text x="520" y="524" text-anchor="middle" font-size="12.5" font-weight="500">nomic embeddings +</text>
+        <text x="520" y="544" text-anchor="middle" font-size="12.5" font-weight="500">Claude LLM</text>
+
+        <!-- Dashed connector from nomic+Claude up to build_kb pipeline -->
+        <path d="M 420 500 L 420 470 L 355 470 L 355 433" fill="none" stroke="#8b9099" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrowhead)"/>
+        <!-- Dashed connector from nomic+Claude up to LLM Chat -->
+        <path d="M 620 500 L 620 470 L 920 470 L 920 317" fill="none" stroke="#8b9099" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrowhead)"/>
+
+        <!-- ============ Tax Counsel ============ -->
+        <rect x="815" y="560" width="210" height="50" rx="4" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <text x="920" y="590" text-anchor="middle" font-size="13" font-weight="600">Tax Counsel</text>
+
+        <!-- Dashboard down to Tax Counsel -->
+        <path d="M 880 162 L 880 540 L 880 558" fill="none" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+        <!-- LLM Chat down to Tax Counsel -->
+        <path d="M 960 315 L 960 558" fill="none" stroke="#5b6472" stroke-width="1.3" marker-end="url(#arrowhead)"/>
+      </svg>
+    </div>
+  </section>
+</div>
+</body>
+</html>
